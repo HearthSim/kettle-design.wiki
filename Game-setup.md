@@ -131,7 +131,12 @@ If the playerID does not match with one of the competing player's ID and the pas
 
 This object type is followed by the ActionStart type object, indicating the start of the game.
 
-* Spectating: The value is true if the player joined the game as a spectator. Alternatively this value is false if the player joined his own game.
+* Spectating: The value is true if the player joined the game as a spectator. 
+Alternatively this value is false if the player joined his own game.
+* Board: Indicates which board design is used for the game. *Defaults to 10*
+**TODO: Create enum of all possible boards**
+* MaxSecretsPerPlayer: Maximum amount of secrets a player is allowed to bring into play. *Defaults to 5*
+* MaxFriendlyMinionsPerPlayer: Maximum amount of friendly minions a player can bring into play. *Defaults to 7*
 
 ```
 {
@@ -139,6 +144,9 @@ This object type is followed by the ActionStart type object, indicating the star
     "game_joined":
     {
         /*REQ*/ "spectating" := bool,
+        /*REQ*/ "board" := integer,
+        /*REQ*/ "max_secrets_per_player" := integer,
+        /*REQ*/ "max_friendly_minions_per_player" := integer,
     }
 }
 ```
