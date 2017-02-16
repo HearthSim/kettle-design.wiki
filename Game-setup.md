@@ -15,12 +15,26 @@
 An example of specific use case is communication inbetween Matchmaking- and Gameserver. 
 The former instructs the latter to setup a simulator instance with a new gamestate.
 
-* Scenario: Instructs the server to use a specified set of rules for game setup. Possible values are explained 
+* Scenario: Instructs the server to use a generic set of rules for game setup. Possible values are explained 
 by the [enum GameScenario](https://github.com/HearthSim/kettle-design/wiki/Game-setup#gamescenario).
 
-* Players: Defines a list of player data, containing 1 or 2 entries. The player data consists of deck-, hero- and playerID information.
-The card list contains the tags (string representation) of collectible cards.
-The card list is NOT A SET, with an upper limit of 120 items. The list items are already shuffled, but the simulator SHOULD shuffle them again.
+* Players: Defines a list of player data, containing 1 or 2 entries. The player data consists of:
+    * PlayerID; and
+    * Name: Username of the player; and
+    * HeroID: String representation of the hero's card tag; and
+
+    * Cards: The card list contains the tags (string representation) of collectible cards.
+        1. The card list is NOT A SET
+        2. There is an upper limit of 120 items
+        3. The list items are already shuffled, but the simulator SHOULD shuffle them again.
+
+    * RulesOverride: Defines a specific start state for the player overriding the scenario preset:
+        * StartMana: The amount of mana the player has at the start of the game.
+        The player will start the first turn with this amount of mana +1; and
+        * StartHandSize: The amount of cards in hand the player will have at the start of the game.
+        this amount excludes the (possible) coin; and
+        * StartBordState: The bord state at the player's state at game start.
+            * Entities: List of cards automatically played at the start of the game.
 
 ```
 {
@@ -37,7 +51,19 @@ The card list is NOT A SET, with an upper limit of 120 items. The list items are
                 /*REQ*/ "cards": 
                 [
                     string, string, ..
-                ]
+                ],
+                /*OPT*/ "rules_override":
+                {
+                    /*OPT*/ "start_mana" := integer,
+                    /*OPT*/ "start_hand_size" := integer,
+                    /*OPT*/ "start_bord_state":
+                    {
+                        /*OPT*/ "entities":
+                        [
+                            string, string, ..
+                        ]
+                    }
+                }
             }
         ],
     }
@@ -52,8 +78,12 @@ The card list is NOT A SET, with an upper limit of 120 items. The list items are
 Players must use this information to handshake on their own with the gameserver.
 
 * GameID: The identifier of the newly created game, presented as kettle IRI.
-The scheme used is always "kettle", container is "games" followed by a UUID value. The ENTIRE VALUE is the identifier for the created game.
-* ConnectionInfo: The IP address and port combination of the game server.
+The scheme used is always "kettle", container is "games" followed by an UUID value. 
+The ENTIRE VALUE is the identifier for the created game; and
+
+* ConnectionInfo: A list of connection details for all players.
+The length of this list is equal to the length of the given player details at ```kettle:packets/create_game``` request; and
+
 * GamePassword: For client authentication on the game server. Players must have the correct password to successfully join 
 a game on the game server.
 
@@ -79,96 +109,125 @@ a game on the game server.
 
 ```JoinGame``` is used by players who want to connect to a game on a game server.
 
-**TODO**
+The player must provide correct information to correctly authenticate himself at the gameserver. The gameserver will check all required values, before linking each player to his respective stream. The player is now connected to a game he's playing himself.
+
+If the playerID does not match with one of the competing player's ID and the password is correct, the player will join as spectator for the given game ID.
+
+```
+{
+    "type": "kettle:/packets/join_game",
+    "join_game":
+    {
+        /*REQ*/ "playerID":= integer,
+        /*REQ*/ "gameID" := string, // kettle:games/game_uuid
+        /*REQ*/ "game_password" := string,
+    }
+}
+```
 
 ## GameJoined
 
 ```GameJoined``` is used as response to ```JoinGame```.
 
-**TODO**
+This object type is followed by the ActionStart type object, indicating the start of the game.
 
+* Spectating: The value is true if the player joined the game as a spectator. Alternatively this value is false if the player joined his own game.
 
+```
+{
+    "type": "kettle:/packets/game_joined",
+    "game_joined":
+    {
+        /*REQ*/ "spectating" := bool,
+    }
+}
+```
 
 # Enums
 
 ## GameScenario
 
 ```GameScenario``` relates to a predefined ruleset that can be used to setup games. 
-The values are written in HEX format.
+The values are written in HEX format and the underlying type is int32.
+
+* The most significant byte indicates the type of match (bitmask: 0xFF000000).
+This piece can be tested through direct bitmasking; and
+    * PvP
+    * PvAI
+* The next 2 bytes indicate the scenario, stored at the simulator (bitmask: 0x00FFFF00).
+This peace must be integer-wise compared; and    
+* The last byte indicates the format of the match (bitmask: 0x000000FF). 
+This piece can be tested through direct bitmasking.
+    * Wild
+    * Standard
+    * Tavern brawl
 
 
-### 0
+### 0x0
 
 Invalid value, this must not be used by any implementation!
 
-### 0x100         
+#### 0x01
 
-Wild format match, between two players. 
+Indicates Wild format.
+
+#### 0x02
+
+Indicates Standard format.
+
+#### 0x04
+
+Indicates Tavern brawl (WILD).
+
+#### 0x08 - 0x10 - 0x20 - 0x40 - 0x80
+
+Reserved for NEW formats.
+
+### 0x01XXXXXX         
+
+Match between two players.
 *Information about 2 players must be given inside the accompanying packet.*
 
-### 0x101         
+#### 0x01000001         
 
-Standard format match, between two players.
-*Information about 2 players must be given inside the accompanying packet.*
+Wild format, match between 2 players.
 
-### 0x102 - 0x1FF 
+#### 0x01000002         
 
-Reserved space for custom scenario's between 2 players.
+Standard format, match between 2 players.
 
-### 0x200         
+#### 0x01000004
+
+Tavern brawl, match between 2 players.
+
+
+### 0x02XXXXXX         
+
+Match between 1 player and 1 simulator provided AI.
+*Information about 1 player must be given inside the accompanying packet.*
+
+#### 0x02000001         
 
 Wild format match, between 1 player and 1 **idle** AI.
-*Information about 1 player must be given inside the accompanying packet.*
+*The idle AI only ends it's turn.*
 
-### 0x201         
+#### 0x02000002        
 
 Standard format match, between 1 player and 1 **idle** AI.
-*Information about 1 player must be given inside the accompanying packet.*
+*The idle AI only ends it's turn.*
 
-### 0x202 - 0x2FF 
+#### 0x020001XX
 
-Reserved space for custom scenario's between 1 player 1 **custom** AI.
+Match between 1 player versus **Easy Innkeeper** AI.
 
-### 0x300        
+#### 0x020002XX       
 
-Match between 1 player, any mode, versus **Easy Innkeeper** AI. The AI deck will be **starter Druid**.
+Match between 1 player, any mode, versus **Hard Innkeeper** AI.
 
-### 0x301         
 
-Match between 1 player, any mode, versus **Easy Innkeeper** AI. The AI deck will be **starter Hunter**.
+### 0xXX0003XX - 0xXXFFFFXX
 
-### 0x302        
-
-Match between 1 player, any mode, versus **Easy Innkeeper** AI. The AI deck will be **starter Mage**.
-
-### 0x303       
-
-Match between 1 player, any mode, versus **Easy Innkeeper** AI. The AI deck will be **starter Paladin**.
-
-### 0x304        
-
-Match between 1 player, any mode, versus **Easy Innkeeper** AI. The AI deck will be **starter Priest**.
-
-### 0x305       
-
-Match between 1 player, any mode, versus **Easy Innkeeper** AI. The AI deck will be **starter Rogue**.
-
-### 0x306        
-
-Match between 1 player, any mode, versus **Easy Innkeeper** AI. The AI deck will be **starter Shaman**.
-
-### 0x307        
-
-Match between 1 player, any mode, versus **Easy Innkeeper** AI. The AI deck will be **starter Warlock**.
-
-### 0x308         
-
-Match between 1 player, any mode, versus **Easy Innkeeper** AI. The AI deck will be **starter Warrior**.
-
-### **TODO**
-
-**Fix values for Hard Innkeeper and adventures!**
-
+Scenario's can be uploaded to the simulator server and addressed by the returned ID.
 
 # Other sources
 
