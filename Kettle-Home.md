@@ -5,33 +5,45 @@
 Kettle is a JSON-based protocol used to communicate game state and player inputs for Hearthstone. 
 Both entities participating in the communication use the protocol in a request->response style.
 It is closely modeled after the real Hearthstone protocol, but does not use Protobufs.
+->Protobuffer has the limitation that it doesn't officially compile into javascript.
 
 # Structure
 
-The Kettle data is sent in 'Network Byte Order', meaning Big-endian. By default, TCP/IP implementations should convert primitives from 
-'Host Byte Order' to 'Network Byte Order' for you.
+The Kettle data is sent in 'Network Byte Order', meaning Big-endian. By default, TCP/IP implementations should convert primitives from 'Host Byte Order' to 'Network Byte Order' for you.
 
-Every Kettle packet begins with an unsigned int32 which encodes the size of the rest of the packet, in bytes.
-What follows is an UTF-8 JSON-encoded array. 
+The content of all strings used as key is lower cased, using "snake_case" for content consisting of multiple words. This is also true for ```Type``` values. The only exception on this rule is the full- and sub string "ID", which is always expressed in UPPERCASE without prefixed underscore.
+The content of string used as value are not restricted to any rules.
+
+## Header
+Every Kettle packet begins with an unsigned int32 which encodes the version of the protocol and size of the rest of the packet.
+
+* The 4 most significant bits (bitmask: 0xF0000000) will indicate the version number, where **0x0** indicates ```alpha``` version.
+
+* The next bits (bitmask: 0x0FFFFFFF) represent the size, in bytes, of the data contained by the current packet. This permits 255 megabytes of data within one packet.
+
+## Data
+The header is immediately followed by an UTF-8 JSON-encoded array. Unicode is chosen to have complete support for international alphabets.
 Each element is a dictionary of EXACTLY TWO items:
 
-* A **Type** key, which value contains the name of the packet type;
-* A key matching the value of ```Type```. It's value contains the actual packet data, structured according to this wiki.
-
-[Link to Fireplace implementation of the protocol](https://github.com/jleclanche/fireplace/blob/master/kettle/kettle.py)
+* A **Type** key. 
+It's value contains a valid [IRI] that gives semantic value to the ```Payload``` item. The scheme will always be "kettle", resulting in a string resembling ```kettle:packet_type```; and
+* A **Payload** key, named after ```Type```.
+The key name is derived from the value of ```Type```, specifically the component after the COLON. This name is not allowed to contain one of the [reserved characters of IRI].
+It's value contains the actual packet data. The data could be primitive value, list of values or JSON object. 
+*See the ```Type``` index for more information.*
 
 Textual representation of the ```CreateGame``` packet:
 ```
-255
+0x0 0xFFFFFFF
 [{
-    "Type": "CreateGame",
-    "CreateGame": {
-        "Players": 
+    "type": "kettle:create_game",
+    "create_game": {
+        "players": 
         [
-            {"ID": 1, "Name": "Adys", "HeroID": "HERO_06a", "Cards": ["CS1_001", "CS1_001", "CS1_001", "CS1_001", "CS1_001", "CS1_001", ...]},
-            {"ID": 2, "Name": "Citiral", "HeroID": "HERO_01", "Cards": ["CS1_001", "CS1_001", "CS1_001", "CS1_001", "CS1_001", "CS1_001", ...]},
+            {"ID": 1, "name": "Adys", "heroID": "HERO_06a", "cards": ["CS1_001", "CS1_001", "CS1_001", "CS1_001", "CS1_001", "CS1_001", ...]},
+            {"ID": 2, "name": "Citiral", "heroID": "HERO_01", "cards": ["CS1_001", "CS1_001", "CS1_001", "CS1_001", "CS1_001", "CS1_001", ...]},
         ],
-        "ScenarioID": 2,
+        "scenarioID": 2,
     },    
 }]
 ```
@@ -43,11 +55,14 @@ The following ```Types``` are defined by the protocol:
 * ActionStart (TODO)
 * ActionEnd (TODO)
 * Choices (TODO)
-* CreateGame (TODO)
+* [CreateGame](https://github.com/HearthSim/kettle-design/wiki/Game-setup#creategame)
 * EntityChoices (TODO)
 * FullEntity (TODO)
+* [GameCreated](https://github.com/HearthSim/kettle-design/wiki/Game-setup#gamecreated)
 * GameEntity (TODO)
+* [GameJoined](https://github.com/HearthSim/kettle-design/wiki/Game-setup#gamejoined)
 * HideEntity (TODO)
+* [JoinGame](https://github.com/HearthSim/kettle-design/wiki/Game-setup#joingame)
 * MetaData (TODO)
 * Options (TODO)
 * Player (TODO)
@@ -55,7 +70,12 @@ The following ```Types``` are defined by the protocol:
 * TagChange (TODO)
 
 
-# Other sources
+# Reference material
+
+[IRI]: https://www.wikiwand.com/en/Internationalized_Resource_Identifier
+[reserved characters of IRI]: https://tools.ietf.org/html/rfc3986#section-2.2
+
+[Link to Fireplace implementation of the protocol](https://github.com/jleclanche/fireplace/blob/master/kettle/kettle.py)
 
 [Homestone's Fireplace communication snippet](https://github.com/HearthSim/HomeStone/blob/feat-playing/HackstoneServer/game/FireplaceProcessWrapper.cs)
 
