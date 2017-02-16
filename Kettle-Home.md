@@ -26,7 +26,7 @@ The header is immediately followed by an UTF-8 JSON-encoded array. Unicode is ch
 Each element is an object, containing EXACTLY TWO properties:
 
 * A **Type**. 
-It's value contains a valid [IRI] that gives semantic value to the ```Payload``` item. The scheme will always be "kettle", the container "packets", ending with the actual packet type. The format results in a string resembling ```kettle:packets/packet_type```; and
+It's value contains a valid [IRI] that gives semantic value to the ```Payload``` item. The scheme will always be "kettle", the container "types", ending with the actual packet type. The format results in a string resembling ```kettle:types/packet_type```; and
 * A **Payload**, named after ```Type```.
 The key name is derived from the value of ```Type```, specifically the single component contained by ```kettle:packets```. This name is not allowed to contain one of the [reserved characters of IRI].
 It's value contains the actual packet data. The data could be a primitive value, a list of values or a JSON object. 
@@ -36,35 +36,8 @@ Textual representation of a Kettle packet, containing the [```CreateGame```](htt
 ```
 0x0 0xFFFFFFF
 [{
-    "type": "kettle:packets/create_game",
-    "create_game": 
-    {
-        /*REQ*/ "scenario" := GameScenario:integer,
-        /*REQ*/ "players": 
-        [
-            {
-                /*REQ*/ "ID" := integer,
-                /*OPT*/ "name" := string,
-                /*REQ*/ "heroID" := string,
-                /*REQ*/ "cards": 
-                [
-                    string, string, ..
-                ],
-                /*OPT*/ "rules_override":
-                {
-                    /*OPT*/ "start_mana" := integer,
-                    /*OPT*/ "start_hand_size" := integer,
-                    /*OPT*/ "start_bord_state":
-                    {
-                        /*OPT*/ "entities":
-                        [
-                            string, string, ..
-                        ]
-                    }
-                }
-            }
-        ],
-    }
+    // While in ALPHA the design is iterated a few times.
+    // To prevent mismatching, the CreateGame object is not copied here as long as we're not stable!
 }]
 ```
 
@@ -76,19 +49,28 @@ The following ```Types``` are defined by the protocol:
 * ActionEnd (TODO)
 * ChooseEntities (TODO)
 * [CreateGame](https://github.com/HearthSim/kettle-design/wiki/Game-setup#creategame)
+* [Entity](https://github.com/HearthSim/kettle-design/wiki/Game-history#entity)
 * EntityChoices (TODO)
 * FullEntity (TODO)
 * [GameCreated](https://github.com/HearthSim/kettle-design/wiki/Game-setup#gamecreated)
-* GameEntity (TODO)
 * [GameJoined](https://github.com/HearthSim/kettle-design/wiki/Game-setup#gamejoined)
-* GetGameState (TODO)
-* HideEntity (TODO)
+* [GetGameState](https://github.com/HearthSim/kettle-design/wiki/Game-history#getgamestate)
+* [HistoryBlockBegin](https://github.com/HearthSim/kettle-design/wiki/Game-history#historyblockbegin)
+* [HistoryBlockEnd](https://github.com/HearthSim/kettle-design/wiki/Game-history#historyblockend)
+* [HistoryChangeEntity](https://github.com/HearthSim/kettle-design/wiki/Game-history#historyfullentity---historyshowentity---historychangeentity)
+* [HistoryCreateGame] (https://github.com/HearthSim/kettle-design/wiki/Game-history#historycreategame)
+* [HistoryFullEntity](https://github.com/HearthSim/kettle-design/wiki/Game-history#historyfullentity---historyshowentity---historychangeentity)
+* [HistoryHideEntity](https://github.com/HearthSim/kettle-design/wiki/Game-history#historyhideentity)
+* HistoryMetaData (TODO - Game history)
+* HistoryPowerEnd (TODO - Game history)
+* HistoryPowerStart (TODO - Game history)
+* [HistoryShowEntity](https://github.com/HearthSim/kettle-design/wiki/Game-history#historyfullentity---historyshowentity---historychangeentity)
+* [HistoryTagChange](https://github.com/HearthSim/kettle-design/wiki/Game-history#historytagchange)
 * [JoinGame](https://github.com/HearthSim/kettle-design/wiki/Game-setup#joingame)
-* MetaData (TODO)
 * Options (TODO)
-* Player (TODO)
-* ShowEntity (TODO)
-* TagChange (TODO)
+* [Player] (https://github.com/HearthSim/kettle-design/wiki/Game-history#player)
+* [Tag](https://github.com/HearthSim/kettle-design/wiki/Game-history#tag)
+
 
 
 # Reference material
