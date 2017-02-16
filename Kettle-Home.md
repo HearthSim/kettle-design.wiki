@@ -23,20 +23,20 @@ Every Kettle packet begins with an unsigned int32 which encodes the version of t
 
 ## Data
 The header is immediately followed by an UTF-8 JSON-encoded array. Unicode is chosen to have complete support for international alphabets.
-Each element is a dictionary of EXACTLY TWO items:
+Each element is an object, containing EXACTLY TWO properties:
 
-* A **Type** key. 
-It's value contains a valid [IRI] that gives semantic value to the ```Payload``` item. The scheme will always be "kettle", resulting in a string resembling ```kettle:packet_type```; and
-* A **Payload** key, named after ```Type```.
-The key name is derived from the value of ```Type```, specifically the component after the COLON. This name is not allowed to contain one of the [reserved characters of IRI].
-It's value contains the actual packet data. The data could be primitive value, list of values or JSON object. 
-*See the ```Type``` index for more information.*
+* A **Type**. 
+It's value contains a valid [IRI] that gives semantic value to the ```Payload``` item. The scheme will always be "kettle", the container "packets", ending with the actual packet type. The format results in a string resembling ```kettle:packets/packet_type```; and
+* A **Payload**, named after ```Type```.
+The key name is derived from the value of ```Type```, specifically the single component contained by ```kettle:packets```. This name is not allowed to contain one of the [reserved characters of IRI].
+It's value contains the actual packet data. The data could be a primitive value, a list of values or a JSON object. 
+See [Object Type index](https://github.com/HearthSim/kettle-design/wiki/Kettle-Home/#object-type-index-wip) for more information.
 
-Textual representation of the ```CreateGame``` packet:
+Textual representation of a Kettle packet, containing the [```CreateGame```](https://github.com/HearthSim/kettle-design/wiki/Game-setup#creategame) object:
 ```
 0x0 0xFFFFFFF
 [{
-    "type": "kettle:create_game",
+    "type": "kettle:packets/create_game",
     "create_game": {
         "players": 
         [
@@ -48,7 +48,7 @@ Textual representation of the ```CreateGame``` packet:
 }]
 ```
 
-# Packet type index (WIP)
+# Object type index (WIP)
 
 The following ```Types``` are defined by the protocol:
 
