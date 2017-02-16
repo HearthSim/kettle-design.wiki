@@ -39,7 +39,7 @@ by the [enum GameScenario](https://github.com/HearthSim/kettle-design/wiki/Game-
 
 ```
 {
-    "type": "kettle:packets/create_game",
+    "type": "kettle:types/create_game",
     "create_game": 
     {
         /*REQ*/ "scenario" := GameScenario:integer,
@@ -83,14 +83,14 @@ The scheme used is always "kettle", container is "games" followed by an UUID val
 The ENTIRE VALUE is the identifier for the created game; and
 
 * ConnectionInfo: A list of connection details for all players.
-The length of this list is equal to the length of the given player details at ```kettle:packets/create_game``` request; and
+The length of this list is equal to the length of the given player details at ```kettle:types/create_game``` request; and
 
 * GamePassword: For client authentication on the game server. Players must have the correct password to successfully join 
 a game on the game server.
 
 ```
 {
-    "type": "kettle:packets/game_created",
+    "type": "kettle:types/game_created",
     "game_created":
     {
         /*REQ*/ "gameID" := string, // kettle:games/game_uuid
@@ -116,7 +116,7 @@ If the playerID does not match with one of the competing player's ID and the pas
 
 ```
 {
-    "type": "kettle:/packets/join_game",
+    "type": "kettle:/types/join_game",
     "join_game":
     {
         /*REQ*/ "playerID":= integer,
@@ -141,7 +141,7 @@ Alternatively this value is false if the player joined his own game.
 
 ```
 {
-    "type": "kettle:/packets/game_joined",
+    "type": "kettle:/types/game_joined",
     "game_joined":
     {
         /*REQ*/ "spectating" := bool,
@@ -195,7 +195,7 @@ Reserved for NEW formats.
 ### 0x01XXXXXX         
 
 Match between two players.
-*Information about 2 players must be given inside the accompanying packet.*
+*Information about 2 players must be given inside the containing object.*
 
 #### 0x01000001         
 
@@ -213,7 +213,7 @@ Tavern brawl, match between 2 players.
 ### 0x02XXXXXX         
 
 Match between 1 player and 1 simulator provided AI.
-*Information about 1 player must be given inside the accompanying packet.*
+*Information about 1 player must be given inside the containing object.*
 
 #### 0x02000001         
 
