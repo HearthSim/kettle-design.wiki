@@ -15,28 +15,30 @@
 An example of specific use case is communication inbetween Matchmaking- and Gameserver. 
 The former instructs the latter to setup a simulator instance with a new gamestate.
 
-* Players: Defines deck-, hero- and identifier information about 1 or 2 players participating in the game.
-* Scenario: Instructs the server to use a specified set of rules for game setup. The valid values are explained 
-by the enum ```GameScenario```.
+* Scenario: Instructs the server to use a specified set of rules for game setup. Possible values are explained 
+by the [enum GameScenario](https://github.com/HearthSim/kettle-design/wiki/Game-setup#gamescenario).
+
+* Players: Defines a list of player data, containing 1 or 2 entries. The player data consists of deck-, hero- and playerID information.
+The card list is NOT A SET, with an upper limit of 120 items. The list items are already shuffled, but the simulator SHOULD shuffle them again.
 
 ```
 {
-    "Type": "CreateGame",
-    "CreateGame": 
+    "type": "kettle:create_game",
+    "create_game": 
     {
-        "Players": 
+        /*REQ*/ "scenario" := GameScenario:integer,
+        /*REQ*/ "players": 
         [
             {
-                "ID" := uint32,
-                "Name" := string,
-                "HeroID" := string,
-                "Cards": 
+                /*REQ*/ "ID" := integer,
+                /*OPT*/ "name" := string,
+                /*REQ*/ "heroID" := string,
+                /*REQ*/ "cards": 
                 [
                     string, string, ..
                 ]
             }
         ],
-        "Scenario" := GameScenario:uint32,
     }
 }
 ```
@@ -46,26 +48,28 @@ by the enum ```GameScenario```.
 
 ```GameCreated``` is used as response to ```CreateGame``` indicating a new game was successfully started.
 
-* GameID: The identifier for the newly created game.
-* ConnectionInfo: The IP address and port combination of the game server. Players must use this information to handshake
-on their own with the gameserver.
-* GamePassword: For client authentication on the game server. Players must have the correct password to succesfully join 
+Players must use this information to handshake on their own with the gameserver.
+
+* GameID: The identifier of the newly created game, presented as kettle IRI.
+The scheme used is always "kettle", container is "games" followed by a UUID value. The ENTIRE VALUE is the identifier for the created game.
+* ConnectionInfo: The IP address and port combination of the game server.
+* GamePassword: For client authentication on the game server. Players must have the correct password to successfully join 
 a game on the game server.
 
 ```
 {
-    "Type": "GameCreated",
-    "GameCreated":
+    "type": "kettle:game_created",
+    "game_created":
     {
-        "GameID" := uint32,
-        "ConnectionInfo":
+        /*REQ*/ "gameID" := string, // kettle:games/game_uuid
+        /*REQ*/ "game_password" := string,
+        /*REQ*/ "connection_info":
         [
             {
-                "IP" := string,
-                "Port" := uint32,
+                /*REQ*/ "ip" := string,
+                /*REQ*/ "port" := integer,
             },
         ],
-        "GamePassword" := string,
     }
 }
 ```
@@ -89,7 +93,7 @@ a game on the game server.
 ## GameScenario
 
 ```GameScenario``` relates to a predefined ruleset that can be used to setup games. 
-The values are written in HEX, with decimal representation next to it.
+The values are written in HEX format.
 
 
 ### 0
@@ -163,6 +167,7 @@ Match between 1 player, any mode, versus **Easy Innkeeper** AI. The AI deck will
 ### **TODO**
 
 **Fix values for Hard Innkeeper and adventures!**
+
 
 # Other sources
 
