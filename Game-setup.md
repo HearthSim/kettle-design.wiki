@@ -2,9 +2,10 @@
 
 # Relations
 
-### CreateGame  ->  GameCreated
-### JoinGame    ->  GameJoined
+### CreateGame  ->  GameCreated     | MatchMaking   -> GameServer
+### JoinGame    ->  GameJoined      | Player        -> GameServer
 
+### CreateGame  :- enum GameScenario 
 
 # Types
 
