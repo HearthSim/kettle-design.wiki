@@ -15,9 +15,9 @@ The content of all strings used as key is lower cased, using "snake_case" for co
 The content of string used as value are not restricted to any rules.
 
 ## Header
-Every Kettle packet begins with an unsigned int32 which encodes the version of the protocol and size of the rest of the packet.
+Every Kettle packet begins with an unsigned int32 which encodes the version of the protocol and size of the rest of the packet. The version number is not allowed to change once the first kettle message has been transported. The server will respond with an error object if the kettle version is not supported/not the latest definition.
 
-* The 4 most significant bits (bitmask: 0xF0000000) will indicate the version number, where **0x0** indicates ```alpha``` version.
+* The 4 most significant bits (bitmask: 0xF0000000) will indicate the version number, where **0x1** indicates ```alpha``` version.
 
 * The next bits (bitmask: 0x0FFFFFFF) represent the size, in bytes, of the data contained by the current packet. This permits 255 megabytes of data within one packet.
 
@@ -37,14 +37,34 @@ Textual representation of a Kettle packet, containing the [```CreateGame```](htt
 0x0 0xFFFFFFF
 [{
     "type": "kettle:packets/create_game",
-    "create_game": {
-        "players": 
+    "create_game": 
+    {
+        /*REQ*/ "scenario" := GameScenario:integer,
+        /*REQ*/ "players": 
         [
-            {"ID": 1, "name": "Adys", "heroID": "HERO_06a", "cards": ["CS1_001", "CS1_001", "CS1_001", "CS1_001", "CS1_001", "CS1_001", ...]},
-            {"ID": 2, "name": "Citiral", "heroID": "HERO_01", "cards": ["CS1_001", "CS1_001", "CS1_001", "CS1_001", "CS1_001", "CS1_001", ...]},
+            {
+                /*REQ*/ "ID" := integer,
+                /*OPT*/ "name" := string,
+                /*REQ*/ "heroID" := string,
+                /*REQ*/ "cards": 
+                [
+                    string, string, ..
+                ],
+                /*OPT*/ "rules_override":
+                {
+                    /*OPT*/ "start_mana" := integer,
+                    /*OPT*/ "start_hand_size" := integer,
+                    /*OPT*/ "start_bord_state":
+                    {
+                        /*OPT*/ "entities":
+                        [
+                            string, string, ..
+                        ]
+                    }
+                }
+            }
         ],
-        "scenarioID": 2,
-    },    
+    }
 }]
 ```
 
@@ -54,13 +74,14 @@ The following ```Types``` are defined by the protocol:
 
 * ActionStart (TODO)
 * ActionEnd (TODO)
-* Choices (TODO)
+* ChooseEntities (TODO)
 * [CreateGame](https://github.com/HearthSim/kettle-design/wiki/Game-setup#creategame)
 * EntityChoices (TODO)
 * FullEntity (TODO)
 * [GameCreated](https://github.com/HearthSim/kettle-design/wiki/Game-setup#gamecreated)
 * GameEntity (TODO)
 * [GameJoined](https://github.com/HearthSim/kettle-design/wiki/Game-setup#gamejoined)
+* GetGameState (TODO)
 * HideEntity (TODO)
 * [JoinGame](https://github.com/HearthSim/kettle-design/wiki/Game-setup#joingame)
 * MetaData (TODO)
