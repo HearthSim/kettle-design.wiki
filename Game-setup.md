@@ -19,11 +19,12 @@ The former instructs the latter to setup a simulator instance with a new gamesta
 by the [enum GameScenario](https://github.com/HearthSim/kettle-design/wiki/Game-setup#gamescenario).
 
 * Players: Defines a list of player data, containing 1 or 2 entries. The player data consists of deck-, hero- and playerID information.
+The card list contains the tags (string representation) of collectible cards.
 The card list is NOT A SET, with an upper limit of 120 items. The list items are already shuffled, but the simulator SHOULD shuffle them again.
 
 ```
 {
-    "type": "kettle:create_game",
+    "type": "kettle:packets/create_game",
     "create_game": 
     {
         /*REQ*/ "scenario" := GameScenario:integer,
@@ -58,7 +59,7 @@ a game on the game server.
 
 ```
 {
-    "type": "kettle:game_created",
+    "type": "kettle:packets/game_created",
     "game_created":
     {
         /*REQ*/ "gameID" := string, // kettle:games/game_uuid
