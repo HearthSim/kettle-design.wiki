@@ -33,7 +33,7 @@ by the [enum GameScenario](https://github.com/HearthSim/kettle-design/wiki/Game-
         The player will start the first turn with this amount of mana +1; and
         * StartHandSize: The amount of cards in hand the player will have at the start of the game.
         this amount excludes the (possible) coin; and
-        * StartBordState: The bord state at the player's state at game start.
+        * StartBordState: The bord state at the player's side at game start.
             * Entities: List of cards automatically played at the start of the game.
 
 ```
