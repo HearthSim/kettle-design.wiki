@@ -10,14 +10,14 @@ These identifiers must not be seen as a dictionary key, but rather as a flat val
 
 The Kettle IRI is defined as:
 
-```scheme:authority/path```
+```
+scheme:path
+```
 
 The scheme is always the string ```kettle```.
 
-The authority element is only used in the context of actuals games.
-
 The path can be split up into components by exploding on the forward slash character ```/```.
-All components of the IRI are lowercased, using snake_case if multiple words are needed.
+All components of the IRI are lowercased, using snake_case if multiple words per component are needed.
 
 ## Definitions
 
@@ -50,7 +50,7 @@ eg: ```kettle:account/1465140039``` is the identifier of the 1 account with ```1
 Cards is the parent of all cards from the game. Known and future known. They are known by the game database 
 and simulators. To construct the identifier of 1 card, the first part of the path must equal ```cards```.
 
-eg: ```kettle:cards/CS2_196``` is the identifier of the 1 card whith ```CS2_196``` as CardID-property.
+eg: ```kettle:cards/CS2_196``` is the identifier of the 1 card whith ```CS2_196``` as CardID-property (= Razorfen Hunter).
 
 * Minimal value: N/A
 * Maximum value: N/A
