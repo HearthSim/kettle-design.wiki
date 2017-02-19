@@ -1,5 +1,10 @@
 [Kettle page on hearthsim.net](https://hearthsim.info/kettle/)
 
+# Relations
+
+* [Entity](#entity) := [Tag](#tag)
+* [Player](#player) := [Entity](#entity)
+
 ## Tag
 
 ```kettle:types/tag``` object holds a property of a certain entity. It's a key-value object.
