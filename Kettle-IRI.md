@@ -62,7 +62,7 @@ eg: ```kettle:cards/CS2_196``` is the identifier of the 1 card whith ```CS2_196`
 Games is the parent of all games ever played, being played and played in the future.
 To construct the identifier of 1 game, the first part of the path must equal ```games```.
 
-eg: ```kettle:games/452155414214``` is the identifier of the 1 game with ´´´452155414214``` as GameID-property.
+eg: ```kettle:games/452155414214``` is the identifier of the 1 game with ```452155414214``` as GameID-property.
 
 * Minimum value: 1
 * Maximum value: unbound
@@ -147,6 +147,6 @@ If an IRI is used within the protocol definition, it's underlying type is assume
 The use of square brackets inside the IRI indicates a placeholder of a symantical appropriate value that's contextually related 
 by the term within the square brackets.
 
-eg: [game_id] has to be replaced by the identification value, underlying type of kettle:/games/[game_id], of the game.
+eg: [game_id] has to be replaced by the identification value, underlying type of ```kettle:/games/[game_id]```, of the game.
 
 If an IRI is enclosed within double quotes (""), the literal string representation of the URI is assumed.
